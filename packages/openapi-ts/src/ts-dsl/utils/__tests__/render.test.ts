@@ -66,4 +66,42 @@ describe('TypeScriptRenderer', () => {
     const node = TypeScriptRenderer.toExportAst(group);
     expect(ts.isExportDeclaration(node)).toBe(true);
   });
+
+  it('render() emits a default import used as a value without `type`', () => {
+    const ctx = mockCtx({
+      finalPath: 'swr.gen.ts',
+      imports: [
+        {
+          from: { external: true, finalPath: 'swr' },
+          imports: [],
+          isTypeOnly: false,
+          kind: 'default',
+          localName: 'useSWR',
+        },
+      ],
+    });
+    expect(renderer.render(ctx)).toBe("import useSWR from 'swr';\n");
+  });
+
+  it('render() keeps a default value import when its named imports are types', () => {
+    const from = { external: true, finalPath: 'swr' };
+    const ctx = mockCtx({
+      finalPath: 'swr.gen.ts',
+      imports: [
+        { from, imports: [], isTypeOnly: false, kind: 'default', localName: 'useSWR' },
+        {
+          from,
+          imports: [
+            { isTypeOnly: true, localName: 'SWRResponse', sourceName: 'SWRResponse' },
+            { isTypeOnly: true, localName: 'Key', sourceName: 'Key' },
+          ],
+          isTypeOnly: true,
+          kind: 'named',
+        },
+      ],
+    });
+    expect(renderer.render(ctx)).toBe(
+      "import useSWR, { type Key, type SWRResponse } from 'swr';\n",
+    );
+  });
 });
