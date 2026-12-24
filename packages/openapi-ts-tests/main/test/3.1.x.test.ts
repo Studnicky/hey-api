@@ -1041,6 +1041,14 @@ describe(`OpenAPI ${version}`, () => {
     },
     {
       config: createConfig({
+        input: 'sse-error.yaml',
+        output: 'sse-nuxt-error',
+        plugins: ['@hey-api/client-nuxt', '@hey-api/sdk'],
+      }),
+      description: 'client with SSE and error response (Nuxt)',
+    },
+    {
+      config: createConfig({
         input: 'zoom-video-sdk.json',
         output: 'webhooks',
       }),
